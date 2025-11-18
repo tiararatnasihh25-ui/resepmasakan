@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Resep Kuliner Lengkap - Semua Menu</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg,#21ced4 0%,#21cde0 100%);
+            margin:0;padding:24px;color:#222;text-align:center;
+        }
+        h1{color:#f7f2f5;font-size:2.4rem;margin:6px 0 4px;text-shadow:1px 1px 6px rgba(0,0,0,0.2)}
+        p.lead{color:#f2f0f1;opacity:.95;margin-bottom:20px}
+        .container{max-width:1200px;margin:0 auto}
+        .category-title{
+            margin:44px 0 14px;color:#f7faf9;font-size:1.6rem;text-align:left;
+            text-shadow:1px 1px 4px rgba(0,0,0,0.15);
+        }
+        .recipe-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+            gap:18px;
+            margin-bottom:8px;
+        }
+        .recipe-card{
+            background:#ffffffe6;border-radius:14px;padding:14px;text-align:left;
+            box-shadow:0 6px 18px rgba(35, 37, 37, 0.12);cursor:pointer;transition:all .22s;
+        }
+        .recipe-card:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(0,0,0,0.18)}
+        .recipe-card img{width:100%;height:150px;object-fit:cover;border-radius:10px}
+        .recipe-card h3{margin:10px 0 6px;color:#1f9aa5;font-size:1.05rem}
+        .recipe-card p{margin:0;color:#4e5455;font-size:.95rem}
+        #recipe-detail{display:none;background:#fff;padding:22px;border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,0.16);max-width:1000px;margin:28px auto;text-align:left}
+        #recipe-detail img{width:100%;height:320px;object-fit:cover;border-radius:10px;margin-bottom:12px}
+        .back-btn{background:#21a0b3;color:#fff;border:none;padding:10px 16px;border-radius:24px;cursor:pointer}
+        .video-box{margin-top:14px;padding:12px;background:#fff3f1;border-radius:10px}
+        .video-box a{color:#16bbc1;font-weight:600;text-decoration:none}
+        ul,ol{margin-left:20px}
+        @media (max-width:520px){
+            .recipe-card img{height:130px}
+            #recipe-detail img{height:220px}
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Resep Kuliner Lengkap — Semua Menu</h1>
+        <p class="lead">Klik kartu resep untuk melihat bahan, langkah, tips, dan video tutorial (YouTube search link).</p>
+
+        <div id="all-recipes"></div>
+
+        <div id="recipe-detail">
+            <button class="back-btn" onclick="showList()">⬅ Kembali</button>
+            <h2 id="detail-title"></h2>
+            <img id="detail-image" alt="">
+            <h3>Bahan:</h3>
+            <ul id="detail-ingredients"></ul>
+            <h3>Langkah Pembuatan:</h3>
+            <ol id="detail-steps"></ol>
+            <h3>Tips Memasak:</h3>
+            <p id="detail-tips"></p>
+            <div class="video-box">
+                <p><strong>▶ Video Tutorial (YouTube search):</strong></p>
+                <a id="detail-video" href="#" target="_blank" rel="noopener">Buka hasil pencarian video</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Data lengkap sesuai daftar user. Untuk video -> link pencarian YouTube (mudah diganti ke URL spesifik).
+    function ytSearch(title){ return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(title); }
+
+    const categories = {
+        "Dessert": [
+            { title: "Pancake Pisang & Madu", image:"https://www.honeyandbirch.com/wp-content/uploads/2018/03/almond-banana-pancakes-1.jpg", video: ytSearch("Pancake Pisang Madu"), ingredients:["2 buah pisang matang (ukur sedang) — lumatkan","200 g tepung terigu serbaguna (±1 1/2 cup)","2 sdm gula pasir","1 sdt baking powder","1/4 sdt garam","1 butir telur","250 ml susu cair (susu UHT atau susu sapi)","2 sdm mentega leleh (plus sedikit untuk memasak)","Madu untuk siraman, buah potong sebagai topping"], steps:["Ayak tepung, baking powder, garam dan gula ke dalam mangkuk besar.","Kocok telur dan susu di mangkuk lain lalu masukkan pisang yang sudah dilumat; aduk rata","Tuangkan campuran cair ke tepung, aduk perlahan sampai tercampur (jangan overmix — masih boleh ada sedikit gumpalan). Tambahkan mentega leleh, aduk rata.","Panaskan wajan anti-lengket dengan api sedang kecil; olesi tipis mentega","Tuang sendok sayur adonan ke wajan untuk tiap pancake; masak 2–3 menit sampai muncul gelembung di permukaan lalu balik, masak 1–2 menit lagi hingga matang dan berwarna kecoklatan."], tips:"Gunakan pisang matang agar manis alami." },
+
+            { title: "Kue Cubit Mini Aneka Rasa", image:"https://i.ytimg.com/vi/RnE6rcbckpY/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLAtQHN9T1VktZrpKkiVP2HY5WQ0sg", video: ytSearch("Kue Cubit Mini resep"), ingredients:["200 g tepung terigu","150 g gula halus (atau gula pasir halus)","2 butir telur","200 ml susu cair","50 g margarin/mentega, lelehkan","1 sdt baking powder","Tambahkan Toping"], steps:["Kocok telur dan gula hingga gula larut dan berwarna lebih pucat","Masukkan susu sedikit demi sedikit sambil terus diaduk. Tambahkan tepung terigu yang sudah diayak bersama baking powder, aduk hingga halus. Masukkan mentega leleh","Panaskan cetakan kue cubit (cetakan besi), oles tipis margarin. Isi cetakan setengah penuh. Taburi topping sesuai selera. Tutup cetakan dan masak 1–2 menit sampai matang (cek tekstur)","Angkat, sajikan hangat."], tips:"Api kecil agar dalam matang tanpa gosong. Tambahkan pewarna/rasa untuk variasi." },
+
+            { title: "Roti Bakar Coklat & Keju", image:"https://niagatani.id/public/uploads/all/R19n6Svg2bH9HkKUmdRK7KZ8WnC0E0aB67Bz3eMi.jpg", video: ytSearch("roti bakar coklat keju"), ingredients:["8 lembar Roti tawar","Selai coklat / Nutella secukupnya","100 g keju cheddar parut","Mentega secukupnya untuk olesan"], steps:["Olesi tiap lembar roti dengan mentega tipis luar (agar renyah saat dipanggang).","Oles selai coklat pada satu sisi roti, taburi keju pada sisi lainnya lalu tutup dengan roti lain.","Panggang di pemanggang roti/toaster atau pan anti-lengket (dengan tekanan) selama 3–5 menit sampai keju meleleh dan roti berwarna kecoklatan.","Potong dan sajikan hangat."], tips:"Untuk extra gooey, tambahkan potongan pisang atau cokelat batang di dalam." },
+
+            { title: "Waffle Topping Nutella", image:"https://wendypolisi.com/wp-content/uploads/2023/05/nutella-waffles-H.jpg", video: ytSearch("waffle nutella recipe"), ingredients:["250 g tepung terigu","2 sdm gula pasir","2 sdt baking powder","1/2 sdt garam","2 butir telur, pisahkan kuning & putih","350 ml susu","75 g mentega leleh","nutella tambah buah untuk toping"], steps:["Campur tepung, gula, baking powder, garam. Buat lubang, masukkan kuning telur, susu, mentega; aduk hingga halus.","Kocok putih telur sampai soft peaks, lipat perlahan ke adonan agar waffle lembut.","Panaskan waffle maker, oles sedikit mentega. Tuang adonan sesuai ukuran, masak hingga matang dan berwarna keemasan."], tips:"jangan terlalu lama masak agar waffle tetap lembut didalam" }
+        ],
+
+        "Cemilan": [
+            { title: "Lumpia Isi Ayam Pedas", image:"https://img-global.cpcdn.com/recipes/0c579d3b51c6e5b5/680x781f0.5_0.500105_1.0q80/martabak-kulit-lumpia-ayam-pedas-foto-resep-utama.jpg", video: ytSearch("lumpia isi ayam pedas"), ingredients:["300 g ayam cincang","2 sdm minyak untuk menumis","3 siung bawang putih, cincang","1 buah bawang bombay kecil, cincang","2 buah wortel, serut tipis","3–5 buah cabai merah (sesuai selera), iris halus","2 sdm kecap manis","1 sdm saus tiram","Garam & merica secukupnya","kulit lumpia siap pakai + minyak untuk menggoreng"], steps:["Panaskan minyak, tumis bawang putih & bawang bombay hingga harum. Masukkan ayam cincang, masak hingga berubah warna.","Tambahkan wortel dan cabai, aduk. Masukkan kecap manis, saus tiram, garam & merica. Masak hingga isi kering (kurang berkuah). Koreksi rasa. Dinginkan","Ambil selembar kulit lumpia, isi 1 sdm isian, gulung rapi, rekatkan ujung dengan sedikit tepung terigu + air.","Goreng dalam minyak panas (170–180°C) hingga kuning keemasan. Tiriskan"], tips:"jangan mengisi kulit terlalu penuh supaya tidak sobek saat digoreng. simpan isi dingin agar mudah digulung" },
+
+            { title: "Cireng Keju & Saus Pedas Manis", image:"https://i.pinimg.com/736x/d8/9c/81/d89c81c347350a6d4641cac303947c59.jpg", video: ytSearch("cireng keju resep"), ingredients:["200 g Tepung tapioka","50 g Tepung terigu","1 sdt garam","250–300 ml air panas mendidih","keju cheddar parut untuk isian"], steps:["Campur tepung tapioka, tepung terigu, garam, (bawang putih bubuk). Tuang air panas sedikit demi sedikit sambil diaduk menggunakan sendok kayu sampai adonan dapat dipulung (masih panas).","Ambil sedikit adonan, pipihkan, beri sedikit keju, bentuk bulat pipih.","goreng dalam minyak panas hingga mengembang dan permukaan berwarna kuning kecoklatan tiriskan","4 sdm saos sambal,2 sdm saos tomat,1 sdm madu/gula,1 sdm air jeruk nipis,campur dan panaskan"], tips:"gunakan air panas untuk tekstur kenyal cireng. goreng dengan minyak banyak agar merata" },
+
+            { title: "Kentang Goreng ala Truffle", image:"https://lindseyeatsla.com/wp-content/uploads/2025/04/parmesan-truffle-fries-2.jpg", video: ytSearch("truffle fries recipe"), ingredients:["1 kg kentang (jenis tepung), kupas dan potong stik","Minyak goreng","2–3 sdm minyak truffle (atau truffle oil secukupnya)","Garam truffle / garam laut & parutan keju parmesan secukupnya"], steps:["Rendam potongan kentang dalam air dingin 30 menit untuk mengeluarkan pati; tiriskan dan keringkan.","Goreng kentang dua tahap: pertama pada 160°C sampai kentang empuk tetapi belum kecoklatan; angkat dan tiriskan. Kedua, goreng lagi pada 190°C hingga renyah dan kecoklatan.","tiriskan saat masih panas,taburi garam dan percikan sedikit minyak truffle dan taburi parmesan, aduk rata"], tips:"untuk opsi lebih sehat bisa dipanggang" },
+
+            { title: "Bakso Goreng Mini", image:"https://resepmamiku.com/wp-content/uploads/2023/03/bakso-goreng-ayam-udang-yscooking.jpg", video: ytSearch("bakso goreng mini"), ingredients:["300 g daging sapi giling (boleh campur ayam)","50 g tepung sagu/kanji","1 sdt garam, 1/2 sdt merica, 1/2 sdt gula","1 siung bawang putih, haluskan","minyak"], steps:["Campur semua bahan menjadi adonan kaku. Uleni sampai kalis.","Ambil sedikit adonan, bentuk bulat kecil (gunakan tangan basah atau sendok).","goreng diminyak panas sampai matang kecoklatan dan tiriskan"], tips:"untuk tekstur empuk bisa rebus sebentar di air mendidih sebelum diogoreng (rebus hingga mengapung)lalu goreng sebentar untuk mendapatkan hasil kerak renyah" },
+
+            { title: "Chicken Popcorn Crispy", image:"https://assets.unileversolutions.com/recipes-v2/257561.jpg", video: ytSearch("popcorn chicken recipe"), ingredients:["500 g dada ayam, potong dadu kecil","150 g tepung terigu + 50 g tepung maizena","2 butir telur (kocok lepas)","1 sdt garam, 1/2 sdt merica, 1 sdt paprika bubuk (opsional)","minyak untuk menggoreng"], steps:["Marinasi ayam dengan garam, merica, paprika selama 15–30 menit.","Siapkan lapisan: tepung kering (campur terigu+maizena) dan telur kocok. Celup ayam ke telur, lalu gulingkan di tepung kering; tekan sedikit agar menempel.","Goreng di minyak panas (±170–180°C) sampai warna keemasan dan renyah. Tiriskan"], tips:"Goreng 2 tahap: suhu sedang lalu tinggi untuk renyah." }
+        ],
+
+        "Makanan Berat": [
+
+
+            { title: "Ayam Bakar Taliwang", image:"https://d1uz88p17r663j.cloudfront.net/original/c9083eee3069c0ddf0a6ce11ef8567a9_AyamBakar.jpg", video: ytSearch("ayam bakar taliwang resep"), ingredients:["1 ekor ayam kampung/ayam potong (bersihkan, belah dada) atau setengah ayam per porsi","Bumbu halus: 8–10 cabai merah (atau kombinasi cabai rawit), 6 siung bawang merah, 4 siung bawang putih, 3 kemiri, 1 sdt terasi bakar, sedikit gula dan garam","2 sdm minyak untuk menumis,2 sdm air jawa (opsional)"], steps:["Haluskan bumbu, tumis hingga matang dan harum. Tambahkan garam dan gula secukupnya.","Lumuri ayam dengan bumbu, diamkan 30 menit (atau ungkep sebentar agar bumbu meresap).","Bakar ayam di atas bara atau grill pan, olesi sisa bumbu saat membakar, balik hingga matang dan kecoklatan.","sajikan hangat dengan sambal terasi da lalapan"], tips:"Bakar dengan arang untuk aroma lebih kuat." },
+
+            { title: "Ikan Bakar Rica-Rica", image:"https://cdn0-production-images-kly.akamaized.net/fhILguOLcOLU77hEIa6d_kbqkRk=/1x24:1000x587/469x260/filters:quality(75):strip_icc():format(webp)/kly-media-production/medias/3952885/original/005140600_1646447171-shutterstock_1603506478.jpg", video: ytSearch("ikan bakar rica rica"), ingredients:["1–1.2 kg ikan (kakap, kembung, nila), bersihkan, belah/kerat sedikit","Bumbu rica: 10 cabai rawit + 6 cabai merah besar, 6 siung bawang merah, 4 siung bawang putih, 1 buah tomat, 1 sdt gula, garam, 2 sdm air jeruk nipis","minyak untuk menumis"], steps:["Haluskan bahan kepala rica (cabai, bawang, tomat). Tumis hingga matang, bumbui garam dan gula. Tambahkan air jeruk nipis untuk rasa segar.","Olesi ikan dengan sedikit garam dan air jeruk, isi bagian perut dengan bumbu atau oles luar.","bakar ikan sambil oles bumbu sampai matang. sajikan dengan sambal dan nasi hangat"], tips:"Bumbui pada sela kulit agar meresap." },
+
+            { title: "Spaghetti Carbonara Creamy", image:"https://d1vbn70lmn1nqe.cloudfront.net/prod/wp-content/uploads/2023/08/01073446/Resep-Spaghetti-Carbonara-Gurih-dan-Creamy-Ala-Restoran-Italia-.jpg", video: ytSearch("spaghetti carbonara creamy"), ingredients:["400 g Spaghetti","","150–200 g bacon/pancetta, cincang kecil(opsional)","3 butir telur + 1 kuning (gabungan), kocok lepas","150 ml heavy cream (opsional untuk ekstra creamy)","100 g keju parmesan parut + ekstra untuk taburan","garam dan lada hitam secukupnya"], steps:["Rebus pasta di air bergaram hingga al dente, tiriskan (simpan sedikit air rebusan).","Goreng bacon hingga renyah, sisihkan. Matikan api.","Campur telur, keju parmesan, dan cream (jika pakai). Saat pasta panas, campurkan pasta ke dalam wajan bacon lalu cepat tuangkan campuran telur sambil diaduk cepat agar telur menjadi saus creamy (jangan sampai menjadi orak-arik). Jika terlalu kental, tambahkan sedikit air rebusan pasta."], tips:"kecepatan mengaduk saat mencampur telur penting untuk mendapatkan saus lembut bukan telur matang menggumpal" },
+
+            { title: "Sate Ayam Madura & Sambal Kacang", image:"https://wiratech.co.id/wp-content/uploads/2019/02/bumbu-sate-madura.jpg", video: ytSearch("sate madura sambal kacang"), ingredients:["500 g daging ayam fillet, potong dadu","Sate tusuk","Bumbu tusuk: kecap manis untuk olesan, sedikit minyak goreng Sambal Kacang","200 g kacang tanah, goreng/roasting, haluskan","2 sdm kecap manis, 2 sdm gula merah, 1 sdm air asam jawa, air secukupnya, garam dan cabe rawit sesuai selera"], steps:["Tusuk ayam, bakar sambil dioles kecap manis dan minyak sampai matang","Untuk saus: campur kacang halus dengan kecap, gula merah, air asam, dan air hingga mencapai kekentalan yang diinginkan; koreksi rasa.","Sajikan sate panas dengan sambal kacang dan lontong/nasi."], tips:"Bakar sambil dioles agar karamelisasi dan rasa manis merata." },
+
+            { title: "Sushi Roll & Nigiri Variasi", image:"https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/104/MTA-166694350/brd-128363_sushi-roll-variasi-kimbap-banyak-rasa-chicken-roll-dori-roll-salmon-roll-beef-roll-kimbap-gimbap-sayur-enak-sehat-panjangan-sehat-segar_full02-55d8dc7e.jpg", video: ytSearch("sushi roll recipe"), ingredients:["400 g nasi khusus sushi (sushi rice) + campuran cuka sushi (cuka beras + gula + garam)","Nori lembaran","Ikan/isi sesuai selera","Wasabi, kecap asin, acar jahe sebagai pelengkap"], steps:["Masak nasi sushi lalu campur dengan larutan cuka, dinginkan.","Letakkan nori di bambu sushi mat, ratakan nasi tipis, tambahkan isian memanjang, gulung rapat, tekan sambil gulung. Potong-potong.","bentuk nasi oval kecil, letakkan irisan ikan mentah di atasnya, tekan ringan"], tips:"Gunakan ikan yang memang untuk sashimi (segar & berkualitas). Basahi tangan saat membentuk nasi agar tidak lengket." },
+
+            { title: "Capcay Kuah Sehat", image:"https://d1vbn70lmn1nqe.cloudfront.net/prod/wp-content/uploads/2023/02/15034508/capcay.jpg", video: ytSearch("capcay kuah resep"), ingredients:["300–400 g sayuran campur (wortel, brokoli, kembang kol, sawi, jamur, jagung muda)","150 g ayam/udang (opsional), potong kecil","3 siung bawang putih, cincang","500–700 ml kaldu ayam/air","1 sdm kecap ikan/saus tiram, garam & merica secukupnya, tepung maizena 1 sdm larutkan untuk mengentalkan sedikit"], steps:["Tumis bawang putih hingga harum, masukkan ayam/udang hingga matang.","Masukkan sayuran keras (wortel, jagung), tuang kaldu, biarkan mendidih. Tambahkan sayuran cepat matang (brokoli, sawi), bumbui.","Masukkan larutan maizena bila ingin sedikit mengental. Aduk, koreksi rasa, angkat"], tips:"Masak sayuran singkat agar tetap renyah dan warna cerah." }
+        ],
+
+        "Minuman": [
+            { title: "Kopi Susu Gula Aren", image:"https://www.ngy.co.id/wp-content/uploads/2024/06/image-94.png", video: ytSearch("kopi susu gula aren"), ingredients:["1 shot espresso (atau 60–90 ml kopi kental)","150 ml susu segar (panaskan atau dinginkan sesuai es/hangat)","2 sdm gula aren cair (larutkan gula aren dengan sedikit air panas)"], steps:["Siapkan gula aren cair, seduh kopi.","Campur kopi dengan gula aren, tuang susu, aduk. Sajikan hangat atau tambahkan es"], tips:"Larutkan gula aren dulu agar tidak bergumpal." },
+
+            { title: "Teh Tarik Spesial", image:"https://palpos.bacakoran.co/upload/38e1a6bcce38447319cffca860f25354.jpg", video: ytSearch("teh tarik spesial"), ingredients:["1 kantung teh pekat atau 1 sdm teh celup","200 ml susu kental manis atau susu evaporated + gula sesuai selera"], steps:["Seduh teh pekat. Tarik (tuang bolak-balik antara dua wadah tinggi) bersama susu sampai berbusa. Sajikan panas."], tips:"Tarik untuk busa yang halus." },
+
+            { title: "Milkshake Cokelat", image:"https://blue.kumparan.com/image/upload/fl_progressive,fl_lossy,c_fill,f_auto,q_auto:best,w_640/v1533292479/ptcxwvpodmjlhvmxayqs.jpg", video: ytSearch("milkshake cokelat resep"), ingredients:["200 ml susu dingin","200 ml susu dingin","2 sdm syrup cokelat"], steps:["Blender semua bahan sampai lembut dan berbusa. Tuang ke gelas, hias whipped cream dan drizzle cokelat"], tips:"Gunakan es krim berkualitas untuk tekstur krim." },
+
+            { title: "Lemonade Mint Segar", image:"https://www.happyfoodstube.com/wp-content/uploads/2018/07/mint-lemonade-picture.jpg", video: ytSearch("lemonade mint recipe"), ingredients:["2 buah lemon (peras)","30–50 g gula (sesuai selera) atau simple syrup","Segenggam daun mint","Air dingin & es batu"], steps:["Campur air lemon, gula/ syrup sampai larut. Tambah daun mint yang sudah remas ringan, es, aduk. Sajikan dingin."], tips:"Masukkan sedikit soda untuk variasi." },
+
+            { title: "Chocolate Frappe ala Cafe", image:"https://cdn.shopify.com/s/files/1/0615/1939/7055/files/img-1719219656680_600x_74614836-4346-429c-99cf-9d1b0db19cdc_550x.jpg?v=1744706428", video: ytSearch("chocolate frappe recipe"), ingredients:["150 ml susu + 2 sdm syrup cokelat","1/2 cup es batu","1 scoop es krim cokelat (opsional)","Whipped cream & chocolate drizzle untuk topping"], steps:["Blender semua bahan hingga halus dan berbusa. Sajikan dengan whipped cream."], tips:"Tambahkan whipped cream di atas." },
+
+            { title: "Matcha Latte (Panas / Dingin)", image:"https://www.livveganstrong.com/wp-content/uploads/2022/09/oat-milk-matcha-latte-4.jpg", video: ytSearch("matcha latte recipe"), ingredients:["1 sdt matcha powder berkualitas","2 sdm air panas (80°C) untuk melarutkan matcha","200 ml susu panas/ dingin","Sedikit gula/madu sesuai selera"], steps:["Ayak matcha, larutkan dengan air panas menggunakan whisk kecil hingga berbusa. Tambahkan susu hangat atau es dan susu dingin. Aduk."], tips:"Ayak matcha agar tak bergerindil." },
+
+            { title: "Teh Jahe Rempah Hangat", image:"https://asset.kompas.com/crops/ovXy-WKOpZ3RLlkwfQdZTuP2760=/33x41:913x627/1200x800/data/photo/2021/09/21/6149c1ca5c443.jpg", video: ytSearch("teh jahe rempah"), ingredients:["30–40 g jahe segar, memarkan/iris tipis","1 batang kayu manis, 3 bunga cengkeh (opsional)","500 ml air, madu/gula batu secukupnya"], steps:["Rebus jahe dan rempah dalam air 10–15 menit. Saring, beri madu/gula sesuai selera. Sajikan hangat"], tips:"Sesuaikan jahe untuk tingkat pedas hangat." },
+
+            { title: "Smoothie Buah Tropis", image:"https://image.idntimes.com/post/20230824/pexels-shameel-mukkath-14930536-e19c76cf1b28908665001625bb727ae6-9e5497cbb1f08eedfee57c06c1bf3be2.jpg", video: ytSearch("tropical smoothie recipe"), ingredients:["150 g mangga matang + 100 g nanas (potong)","200 ml yogurt atau susu kelapa","Es & madu sesuai selera"], steps:["Blender semua bahan hingga halus. Sajikan dingin."], tips:"Tambahkan es untuk dingin menyegarkan." },
+
+            { title: "Bubble Tea (Milk + Topping Boba)", image:"https://asset.kompas.com/crops/0CUAEs1sFZUJQJe3D-ss2JAOIKA=/0x0:1000x667/1200x800/data/photo/2019/09/09/5d763bb561af1.jpg", video: ytSearch("bubble tea recipe"), ingredients:["1 kantung teh (black tea) atau 1 sdt serbuk milk tea","150–200 ml susu atau creamer","3–4 sdm boba (rebus sesuai paket)","Sirup gula / gula aren sesuai selera, es batu"], steps:["Seduh teh pekat, dinginkan. Siapkan boba matang di dasar gelas, tambahkan es, tuangkan teh + susu, beri sirup sesuai selera."], tips:"Masak boba sesuai paket untuk tekstur chewy." },
+
+            { title: "Iced Caramel Macchiato", image:"https://theicedcoffee.com/wp-content/uploads/2025/06/p168-1-1024x819.webp", video: ytSearch("iced caramel macchiato recipe"), ingredients:["1 shot espresso, 150 ml susu dingin, 1–2 sdm caramel syrup, es batu"], steps:["Tuang susu dingin ke gelas berisi es dan caramel syrup, tambahkan espresso di atasnya sehingga membentuk gradasi; hias dengan caramel drizzle."], tips:"Gunakan caramel drizzle di atas untuk tampilan cafe." }
+        ]
+    };
+
+    // Render semua kategori & resep
+    function loadAllRecipes(){
+        const container = document.getElementById('all-recipes');
+        container.innerHTML = '';
+        for(const cat in categories){
+            const section = document.createElement('section');
+            section.innerHTML = `<h2 class="category-title">${cat}</h2>`;
+            const grid = document.createElement('div');
+            grid.className = 'recipe-grid';
+            categories[cat].forEach((r, i) => {
+                const card = document.createElement('div');
+                card.className = 'recipe-card';
+                card.onclick = () => showDetail(cat,i);
+                const desc = r.description ? r.description : '';
+                card.innerHTML = `
+                    <img src="${r.image}" alt="${r.title}">
+                    <h3>${r.title}</h3>
+                    <p>${desc || 'Klik untuk lihat resep & video tutorial'}</p>
+                `;
+                grid.appendChild(card);
+            });
+            section.appendChild(grid);
+            container.appendChild(section);
+        }
+    }
+
+    function showDetail(category,index){
+        const r = categories[category][index];
+        document.getElementById('detail-title').textContent = r.title;
+        document.getElementById('detail-image').src = r.image || 'https://source.unsplash.com/900x500/?food';
+        // Jika ingredients/steps kosong, tampilkan placeholder singkat agar tidak kosong
+        const ing = r.ingredients && r.ingredients.length ? r.ingredients : ['Bahan dapat ditambahkan.'];
+        const steps = r.steps && r.steps.length ? r.steps : ['Langkah dapat ditambahkan.'];
+        document.getElementById('detail-ingredients').innerHTML = ing.map(i => `<li>${i}</li>`).join('');
+        document.getElementById('detail-steps').innerHTML = steps.map(s => `<li>${s}</li>`).join('');
+        document.getElementById('detail-tips').textContent = r.tips || 'Tidak ada tips khusus.';
+        document.getElementById('detail-video').href = r.video || ytSearch(r.title);
+        // tampilkan detail
+        document.getElementById('all-recipes').style.display = 'none';
+        document.getElementById('recipe-detail').style.display = 'block';
+        // fokus ke atas untuk UX mobile
+        window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function showList(){
+        document.getElementById('recipe-detail').style.display = 'none';
+        document.getElementById('all-recipes').style.display = 'block';
+        window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    window.onload = loadAllRecipes;
+    </script>
+</body>
+</html>
+
